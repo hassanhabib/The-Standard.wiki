@@ -6,11 +6,32 @@ They are wrappers around any external libraries, resources or APIs to satisfy a 
 
 Brokers in general are meant to be disposable and replaceable - they are built with the understanding that technology evolves and changes all the time and therefore they shall be at some point in time in the lifecycle of a given application be replaced with a modern technology that gets the job done faster.
 
-But Brokers also ensure that your business is pluggable by abstracting away any specific externa<l resource dependencies from what you software is actually trying to accomplish.
+But Brokers also ensure that your business is pluggable by abstracting away any specific external resource dependencies from what you software is actually trying to accomplish.
+
+
+## On The Map
+In any given application, mobile, desktop, web or simply just an API - brokers usually reside at the "tail" of any app - that's because they are the last point of contact between our custom code and the outside world.
+
+Whether the outside world in this instance is just simply a local storage in memory, or an entirely independent system that resides behind an API, they all have to reside behind the Brokers in any application.
+
+In the following low-level architecture for a given API - Brokers reside between our business logic and the external resource:
 
 <div align=center>
     <img src="https://user-images.githubusercontent.com/1453985/100049682-c4025e80-2dcc-11eb-88f4-3c6087f7eb1e.png" width=70% />
 </div>
+
+## Characteristics
+There are few simple rules that govern the implementation of any broker - these rules are:
+#### 1. No Flow Control
+Brokers should not have any form of flow-control such as if-statements, while-loops or switch cases - that's simply because flow-control code is considered to be business logic, and it fits better the services layer where business logic should reside not the brokers.
+
+#### 2. No Exception Handling
+Exception handling is somewhat a form of flow-control. Brokers are not supposed to handle any exceptions, but rather let the exception propagate to the broker-neighboring services where these exceptions are going to be properly mapped and localized.
+
+#### 3. Own Their Configurations
+Brokers are also required to handle their own configurations - they may have a dependency injection from a configuration object, to retrieve and setup the configurations for whichever external resource they are integrating with.
+For instance, connection strings in database communications are required to be retrieved and passed in to the database client to establish a successful connection.
+
 
 ## Implementation
 For instance, when we build storage brokers - we maintain a generic contract for all CRUD operations as follows:
