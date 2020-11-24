@@ -25,12 +25,22 @@ There are few simple rules that govern the implementation of any broker - these 
 #### 1. No Flow Control
 Brokers should not have any form of flow-control such as if-statements, while-loops or switch cases - that's simply because flow-control code is considered to be business logic, and it fits better the services layer where business logic should reside not the brokers.
 
+For instance, a broker method that retrieves a list of students from a database would look something like this:
+
+```csharp
+public IQueryable<Student> SelectAllStudents() => this.Students.AsQueryable();
+```
+A simple fat-arrow function that calls the native EntityFramework `DbSet<T>` and return a local model like `Student`. 
+
+
 #### 2. No Exception Handling
 Exception handling is somewhat a form of flow-control. Brokers are not supposed to handle any exceptions, but rather let the exception propagate to the broker-neighboring services where these exceptions are going to be properly mapped and localized.
+
 
 #### 3. Own Their Configurations
 Brokers are also required to handle their own configurations - they may have a dependency injection from a configuration object, to retrieve and setup the configurations for whichever external resource they are integrating with.
 For instance, connection strings in database communications are required to be retrieved and passed in to the database client to establish a successful connection.
+
 
 #### 4. Implement a local interface
 Brokers have to satisfy a local contract. they have to implement a local interface to allow the decoupling between their implementation and the services that consume them.
