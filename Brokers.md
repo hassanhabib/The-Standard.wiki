@@ -32,6 +32,10 @@ Exception handling is somewhat a form of flow-control. Brokers are not supposed 
 Brokers are also required to handle their own configurations - they may have a dependency injection from a configuration object, to retrieve and setup the configurations for whichever external resource they are integrating with.
 For instance, connection strings in database communications are required to be retrieved and passed in to the database client to establish a successful connection.
 
+#### 4. Implement a local interface
+Brokers have to satisfy a local contract. they have to implement a local interface to allow the decoupling between their implementation and the services that consume them.
+
+
 
 ## Implementation
 For instance, when we build storage brokers - we maintain a generic contract for all CRUD operations as follows:
