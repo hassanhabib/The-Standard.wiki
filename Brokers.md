@@ -22,7 +22,32 @@ In the following low-level architecture for a given API - Brokers reside between
 
 ## Characteristics
 There are few simple rules that govern the implementation of any broker - these rules are:
-#### 1. No Flow Control
+
+#### 1. Implements a Local Interface
+Brokers have to satisfy a local contract. they have to implement a local interface to allow the decoupling between their implementation and the services that consume them.
+
+For instance, given that we have a local contract `IStorageBroker` that requires an implementation for any given CRUD operation for a local model `Student` - the contract operation would be as follows:
+
+```csharp
+    public partial interface IStorageBroker
+    {
+        public ValueTask<Student> InsertStudentAsync(Student student);
+    }
+```
+
+An implementation for a storage broker would be as follows:
+
+```csharp
+    public partial class StorageBroker
+    {
+        public DbSet<Student> Students { get; set; }
+
+        public IQueryable<Student> SelectAllStudents() => this.Students.AsQueryable();
+    }
+```
+A local contract implementation can be replaced at any point in time from utilizing the Entity Framework as shows in the previous example, to using a completely different technology like Dapper, or an entirely different infrastructure like an Oracle or Postgres database.
+
+#### 2. No Flow Control
 Brokers should not have any form of flow-control such as if-statements, while-loops or switch cases - that's simply because flow-control code is considered to be business logic, and it fits better the services layer where business logic should reside not the brokers.
 
 For instance, a broker method that retrieves a list of students from a database would look something like this:
@@ -33,19 +58,33 @@ public IQueryable<Student> SelectAllStudents() => this.Students.AsQueryable();
 A simple fat-arrow function that calls the native EntityFramework `DbSet<T>` and return a local model like `Student`. 
 
 
-#### 2. No Exception Handling
+#### 3. No Exception Handling
 Exception handling is somewhat a form of flow-control. Brokers are not supposed to handle any exceptions, but rather let the exception propagate to the broker-neighboring services where these exceptions are going to be properly mapped and localized.
 
 
-#### 3. Own Their Configurations
+#### 4. Own Their Configurations
 Brokers are also required to handle their own configurations - they may have a dependency injection from a configuration object, to retrieve and setup the configurations for whichever external resource they are integrating with.
-For instance, connection strings in database communications are required to be retrieved and passed in to the database client to establish a successful connection.
 
+For instance, connection strings in database communications are required to be retrieved and passed in to the database client to establish a successful connection, as follows:
 
-#### 4. Implement a local interface
-Brokers have to satisfy a local contract. they have to implement a local interface to allow the decoupling between their implementation and the services that consume them.
+```csharp
+    public partial class StorageBroker : EFxceptionsContext, IStorageBroker
+    {
+        private readonly IConfiguration configuration;
 
+        public StorageBroker(IConfiguration configuration)
+        {
+            this.configuration = configuration;
+            this.Database.Migrate();
+        }
 
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            string connectionString = this.configuration.GetConnectionString("DefaultConnection");
+            optionsBuilder.UseSqlServer(connectionString);
+        }
+    }
+```
 
 ## Implementation
 For instance, when we build storage brokers - we maintain a generic contract for all CRUD operations as follows:
