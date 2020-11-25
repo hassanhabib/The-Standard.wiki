@@ -86,6 +86,27 @@ For instance, connection strings in database communications are required to be r
     }
 ```
 
+#### 5. Natives from Primitives
+Brokers may construct an external model object based on primitive types passed from the broker-neighboring services.
+
+For instance, in e-mail notifications broker, input parameters for a `.Send(...)` function for instance require the basic input parameters such as the subject, content or the address for instance, here's an example:
+
+```csharp
+        public async ValueTask SendMailAsync(List<string> recipients, string subject, string content)
+        {
+            Message message = BuildMessage(recipients, ccRecipients, subject, content);
+            await SendEmailMessageAsync(message);
+        }
+```
+
+The primitive input parameters will ensure there are no strong dependencies between the broker-neighboring services and the external models.
+Even in situations where the broker is simply a point of integration between your application and an external RESTful API, it's very highly recommended that you build your own native models to reflect the same JSON object sent or returned from the API instead of relying on nuget libraries, dlls or shared projects to achieve the same goal.
+
+## Common Brokers
+In most of the applications built today, there are some common Brokers that are usually needed to get an enterprise application up and running - some of these Brokers are like Storage, Time, APIs, Logging and Queues.
+
+Some of these brokers interact with existing resources on the system such as time to allow broker-neighboring services to treat time as a dependency and control how a particular service would behave based on the value of time at any point in the past, present or the future.
+
 ## Implementation
 For instance, when we build storage brokers - we maintain a generic contract for all CRUD operations as follows:
 
